@@ -16,6 +16,7 @@ import { useCart } from '@/hooks/use-cart';
 import { useI18n } from '@/i18n/i18n-provider';
 import { api } from '@/lib/api/client';
 import { errorMessage } from '@/lib/api/errors';
+import { withWakeRetry } from '@/lib/api/wake';
 import { cn } from '@/lib/cn';
 import { formatMoney } from '@/lib/format';
 import { useAiChat } from '@/stores/ai-chat';
@@ -134,15 +135,18 @@ export function AiChat({
       ]
         .slice(-12)
         .map((e) => ({ role: e.role, content: e.content.slice(0, 1000) }));
-      return api<AiReply>('/ai/chat', {
-        method: 'POST',
-        locale,
-        body: {
+      // the API may be asleep (free plan): wait for it instead of «no connection»
+      return withWakeRetry(() =>
+        api<AiReply>('/ai/chat', {
+          method: 'POST',
           locale,
-          messages: history,
-          cart: lines.slice(0, 30).map((l) => ({ productId: l.productId, quantity: l.quantity })),
-        },
-      });
+          body: {
+            locale,
+            messages: history,
+            cart: lines.slice(0, 30).map((l) => ({ productId: l.productId, quantity: l.quantity })),
+          },
+        })
+      );
     },
     onSuccess: (reply) => push({ role: 'assistant', content: reply.reply || t.ai.proposal, reply }),
   });
@@ -177,31 +181,13 @@ export function AiChat({
 
   return (
     <div className={cn('flex min-h-0 flex-col', className)}>
-      <div className="flex items-center justify-between gap-2 border-b border-cream-dark/60 px-4 py-2 text-xs">
-        <span
-          className={cn(
-            'flex items-center gap-2',
-            status.data?.mode === 'catalog' ? 'text-olive' : 'text-brand'
-          )}
-        >
-          <span
-            className={cn(
-              'h-2 w-2 rounded-full',
-              status.data?.mode === 'ai' ? 'bg-brand' : 'bg-gold'
-            )}
-          />
-          {status.data
-            ? status.data.mode === 'ai'
-              ? t.ai.modeAi
-              : t.ai.modeCatalog
-            : t.common.loading}
-        </span>
-        {shown.length > 0 && (
+      {shown.length > 0 && (
+        <div className="flex justify-end border-b border-cream-dark/60 px-4 py-2 text-xs">
           <button type="button" onClick={clear} className="text-ink-soft hover:text-brand">
             {t.ai.clear}
           </button>
-        )}
-      </div>
+        </div>
+      )}
 
       <div ref={list} className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4" aria-live="polite">
         <div className="flex gap-3">
@@ -273,7 +259,6 @@ export function AiChat({
           {t.ai.send}
         </Button>
       </form>
-      <p className="px-4 pb-3 text-[11px] text-ink-soft">{t.ai.disclaimer}</p>
     </div>
   );
 }

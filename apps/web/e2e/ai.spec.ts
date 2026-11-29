@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 import { ky, ru } from './helpers';
 
-test('NUSKA AI widget: honest mode badge, budget set from the catalog, add to cart by button', async ({
+test('NUSKA AI widget: no status line or footnote, budget set from the catalog, add to cart by button', async ({
   page,
 }) => {
   // wait until the page is interactive: a click before hydration is lost
@@ -10,8 +10,9 @@ test('NUSKA AI widget: honest mode badge, budget set from the catalog, add to ca
   await page.getByRole('button', { name: ru.ai.open }).click();
   const panel = page.getByRole('dialog', { name: ru.ai.name });
   await expect(panel).toBeVisible();
-  // Without an API key the assistant says so.
-  await expect(panel.getByText(ru.ai.modeCatalog)).toBeVisible();
+  // no status badge and no footnote in the window
+  await expect(panel.getByText(ru.ai.modeCatalog)).toHaveCount(0);
+  await expect(panel.getByText(ru.ai.disclaimer)).toHaveCount(0);
 
   await panel.getByRole('button', { name: ru.ai.examples[1] }).click();
   await expect(panel.getByText(ru.ai.proposal)).toBeVisible();

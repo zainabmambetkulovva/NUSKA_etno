@@ -19,7 +19,11 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     // the «Delivery and payment» page is gone: a short note is on the home page
-    return [{ source: '/:locale(ky|ru)/delivery', destination: '/:locale', permanent: true }];
+    return [
+      { source: '/:locale(ky|ru)/delivery', destination: '/:locale', permanent: true },
+      // the order terms page is gone (the terms of use stay)
+      { source: '/:locale(ky|ru)/order-terms', destination: '/:locale/terms', permanent: true },
+    ];
   },
   async headers() {
     return [

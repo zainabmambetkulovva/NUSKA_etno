@@ -171,12 +171,6 @@ export async function Footer({ locale, t }: { locale: Locale; t: Dictionary }) {
             >
               {t.footer.terms}
             </Link>
-            <Link
-              href={l('/order-terms')}
-              className="underline-offset-4 transition hover:text-nk-gold hover:underline"
-            >
-              {t.footer.orderTerms}
-            </Link>
           </nav>
         </div>
       </div>
