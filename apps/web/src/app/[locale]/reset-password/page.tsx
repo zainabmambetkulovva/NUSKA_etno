@@ -14,6 +14,7 @@ import { PasswordInput } from '@/components/ui/password-input';
 import { useI18n } from '@/i18n/i18n-provider';
 import { api } from '@/lib/api/client';
 import { errorMessage } from '@/lib/api/errors';
+import { withWakeRetry } from '@/lib/api/wake';
 
 function ResetForm() {
   const { t, locale } = useI18n();
@@ -21,7 +22,10 @@ function ResetForm() {
   const [password, setPassword] = useState('');
   const valid = password.length >= 8 && /\p{L}/u.test(password) && /\d/.test(password);
   const reset = useMutation({
-    mutationFn: () => api('/auth/password/reset', { method: 'POST', body: { token, password } }),
+    mutationFn: () =>
+      withWakeRetry(() =>
+        api('/auth/password/reset', { method: 'POST', body: { token, password } })
+      ),
   });
 
   if (!token)
