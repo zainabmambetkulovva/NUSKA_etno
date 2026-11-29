@@ -12,12 +12,14 @@ import { ErrorBox } from '@/components/ui/misc';
 import { useI18n } from '@/i18n/i18n-provider';
 import { api } from '@/lib/api/client';
 import { errorMessage } from '@/lib/api/errors';
+import { withWakeRetry } from '@/lib/api/wake';
 
 export default function ForgotPasswordPage() {
   const { t, locale } = useI18n();
   const [email, setEmail] = useState('');
   const send = useMutation({
-    mutationFn: () => api('/auth/password/forgot', { method: 'POST', body: { email } }),
+    mutationFn: () =>
+      withWakeRetry(() => api('/auth/password/forgot', { method: 'POST', body: { email } })),
   });
 
   return (
