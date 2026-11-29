@@ -8,10 +8,12 @@ import { Leaf, MountainLines, Wave } from '@/components/brand/kyrgyz-decor';
 import { LogoMark } from '@/components/brand/logo';
 import {
   ArrowRightIcon,
+  BagIcon,
   DiamondIcon,
   HeartIcon,
   LeafIcon,
   ShieldIcon,
+  TruckIcon,
 } from '@/components/ui/icons';
 import { Reveal } from '@/components/ui/reveal';
 import type { Locale } from '@/i18n/config';
@@ -542,6 +544,26 @@ export function Promises({ t }: { t: Dictionary }) {
                   {item.top}
                 </span>
                 <span className="text-sm text-[#EADFC2]/85">{item.bottom}</span>
+              </li>
+            ))}
+          </ul>
+          {/* delivery and payment in two short lines (no page of their own) */}
+          <ul className="mt-4 grid gap-3 md:grid-cols-2">
+            {(
+              [
+                [<TruckIcon key="t" width={22} height={22} />, t.home.payInfo.delivery],
+                [<BagIcon key="b" width={22} height={22} />, t.home.payInfo.payment],
+              ] as const
+            ).map(([icon, item]) => (
+              <li
+                key={item.title}
+                className="flex items-start gap-3 rounded-2xl border border-[#E7C77F]/20 bg-[#27391F]/60 px-4 py-3"
+              >
+                <span className="mt-0.5 text-[#E2B96A]">{icon}</span>
+                <p className="text-sm leading-relaxed text-[#EADFC2]/90">
+                  <span className="font-semibold text-white">{item.title}. </span>
+                  {item.text}
+                </p>
               </li>
             ))}
           </ul>

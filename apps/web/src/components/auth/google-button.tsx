@@ -29,11 +29,19 @@ export function GoogleButton({ next }: { next: string }) {
         href={href}
         aria-busy={waking || undefined}
         onClick={async (event) => {
-          // the API may be asleep: wake it first, then go to Google
+          // straight on to the choice of the Google account; only when the API
+          // does not answer at once (it sleeps on the free plan) wait for it,
+          // with the same text on the button
           event.preventDefault();
           if (waking) return;
           setWaking(true);
-          await waitForApi();
+          const ready = await fetch('/api/health/live', {
+            cache: 'no-store',
+            signal: AbortSignal.timeout(2500),
+          })
+            .then((r) => r.ok)
+            .catch(() => false);
+          if (!ready) await waitForApi();
           window.location.assign(href);
         }}
         className="flex h-12 w-full items-center justify-center gap-3 rounded-full border border-cream-dark bg-white text-sm font-medium text-ink shadow-soft transition hover:border-brand"
@@ -56,15 +64,14 @@ export function GoogleButton({ next }: { next: string }) {
             d="M24 48c6.5 0 11.9-2.1 15.8-5.8l-7.4-5.7c-2.1 1.4-4.8 2.2-8.4 2.2-6.3 0-11.6-4-13.5-9.6l-7.8 6C6.6 42.6 14.6 48 24 48z"
           />
         </svg>
-        {waking ? t.auth.waking : t.auth.google}
+        {t.auth.google}
+        {waking && (
+          <span
+            className="h-4 w-4 animate-spin rounded-full border-2 border-current border-r-transparent"
+            aria-hidden
+          />
+        )}
       </a>
-      {/* a new account created with Google accepts the terms (stored on the server) */}
-      <p className="-mt-2 text-center text-xs text-ink-soft">
-        {t.auth.googleTerms}{' '}
-        <a href={`/${locale}/terms`} target="_blank" className="underline">
-          ↗
-        </a>
-      </p>
       <div className="flex items-center gap-3 text-xs text-ink-soft">
         <span className="h-px flex-1 bg-cream-dark" />
         {t.auth.or}

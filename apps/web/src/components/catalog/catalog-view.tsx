@@ -11,7 +11,8 @@ import { buttonClass } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/misc';
 import type { Locale } from '@/i18n/config';
 import type { Dictionary } from '@/i18n/dictionaries/ky';
-import { serverApi, serverApiSafe } from '@/lib/api/server';
+import { serverApi } from '@/lib/api/server';
+import { getCategories } from '@/lib/categories';
 
 export const PAGE_SIZE = 12;
 const SORTS = new Set(['default', 'popular', 'price_asc', 'price_desc', 'newest', 'name']);
@@ -52,7 +53,7 @@ export async function CatalogView({
   if (category) query.set('category', category.slug);
 
   const [categories, products] = await Promise.all([
-    serverApiSafe<CategoryNode[]>('/categories', locale, []),
+    getCategories(locale),
     serverApi<Page<ProductCardData>>(`/products?${query.toString()}`, locale),
   ]);
   const pages = Math.max(1, Math.ceil(products.meta.total / PAGE_SIZE));

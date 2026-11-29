@@ -2,15 +2,13 @@ import type { ReactNode } from 'react';
 
 import type { Metadata, Viewport } from 'next';
 
-import type { CategoryNode } from '@nuska/types';
-
 import { AiWidget } from '@/components/ai/ai-widget';
 import { BackToTop } from '@/components/layout/back-to-top';
 import { Footer } from '@/components/layout/footer';
 import { Header } from '@/components/layout/header';
 import { SiteChrome } from '@/components/layout/site-chrome';
 import { getDictionary } from '@/i18n/get-dictionary';
-import { serverApiSafe } from '@/lib/api/server';
+import { getCategories } from '@/lib/categories';
 import { alternates, resolveLocale, siteUrl } from '@/lib/locale-params';
 import { AppProviders } from '@/providers/app-providers';
 
@@ -66,7 +64,7 @@ export default async function LocaleLayout({
 }) {
   const locale = await resolveLocale(params);
   const t = await getDictionary(locale);
-  const categories = await serverApiSafe<CategoryNode[]>('/categories', locale, []);
+  const categories = await getCategories(locale);
   return (
     <html lang={locale}>
       <body className="flex min-h-screen flex-col">

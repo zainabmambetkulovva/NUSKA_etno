@@ -239,7 +239,6 @@ export function Header({ categories }: { categories: HeaderCategory[] }) {
   const overHero = pathname === home && !scrolled;
   const links = [
     { href: `/${locale}/about`, label: t.nav.brand },
-    { href: `/${locale}/delivery`, label: t.nav.delivery },
     { href: `/${locale}/recipes`, label: t.nav.recipes },
     { href: `/${locale}/contacts`, label: t.nav.contacts },
   ];
