@@ -77,11 +77,7 @@ function LoginForm() {
           )
         )}
       >
-        <Field
-          label={t.auth.emailOrPhone}
-          error={errors.login?.message}
-          hint={t.auth.emailOrPhoneHint}
-        >
+        <Field label={t.auth.emailOrPhone} error={errors.login?.message}>
           {(id, d) => (
             <Input
               id={id}

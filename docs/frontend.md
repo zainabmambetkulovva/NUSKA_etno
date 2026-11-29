@@ -139,7 +139,7 @@ promises → closing call → footer (the closing banner uses `cta.webp`, a yurt
 
 - **Pages:** `/faq` (search, categories, FAQPage structured data), `/traditions`, `/search`
   (suggestions, recent queries kept in this browser), `/checkout/success`,
-  `/newsletter/confirm`, and `/privacy`, `/terms`, `/order-terms`, `/returns` whose text
+  `/newsletter/confirm`, and `/privacy`, `/terms`, `/returns` whose text
   comes from the admin content blocks `page.*` — until then an honest "being prepared"
   notice is shown.
 - **Fonts:** Cormorant Garamond and Manrope were checked for Kyrgyz letters: Manrope

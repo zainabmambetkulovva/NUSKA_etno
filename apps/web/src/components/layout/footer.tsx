@@ -1,13 +1,13 @@
-import type { CategoryNode, SiteContent } from '@nuska/types';
+import type { SiteContent } from '@nuska/types';
 import Link from 'next/link';
 
-import { NewsletterForm } from './newsletter-form';
 import { InstagramIcon, TelegramIcon, WhatsAppIcon, YouTubeIcon } from './social-icons';
 
 import { Logo, LogoMark } from '@/components/brand/logo';
 import type { Locale } from '@/i18n/config';
 import type { Dictionary } from '@/i18n/dictionaries/ky';
 import { serverApiSafe } from '@/lib/api/server';
+import { getCategories } from '@/lib/categories';
 import { resolveContacts } from '@/lib/contacts';
 
 /** Line drawing of a yurt in gold (bottom right of the mockup footer). */
@@ -31,14 +31,14 @@ function YurtLine({ className }: { className?: string }) {
 /**
  * Dark forest-green footer of the mockup: a mountain ridge on top; the logo,
  * tagline and social buttons; Catalog (real categories) · Company · Help;
- * the newsletter; legal links at the bottom. Contacts come from the admin
+ * legal links at the bottom. Contacts come from the admin
  * `contacts` block with the company's own values as fallback. The "back to
  * top" button is a fixed button above the AI button (see layout).
  */
 export async function Footer({ locale, t }: { locale: Locale; t: Dictionary }) {
   const [content, categories] = await Promise.all([
     serverApiSafe<SiteContent | null>('/content/contacts', locale, null),
-    serverApiSafe<CategoryNode[]>('/categories', locale, []),
+    getCategories(locale),
   ]);
   const contacts = resolveContacts(content);
   const l = (path: string) => `/${locale}${path}`;
@@ -69,7 +69,6 @@ export async function Footer({ locale, t }: { locale: Locale; t: Dictionary }) {
     {
       title: t.footer.help,
       links: [
-        { href: l('/delivery'), label: t.nav.delivery },
         { href: l('/returns'), label: t.footer.returnsShort },
         { href: l('/faq'), label: t.nav.faq },
         { href: l('/contacts'), label: t.nav.contacts },
@@ -105,7 +104,7 @@ export async function Footer({ locale, t }: { locale: Locale; t: Dictionary }) {
       <YurtLine className="pointer-events-none absolute bottom-[4.75rem] right-44 hidden h-24 w-36 text-nk-gold/45 lg:block" />
 
       {/* phones: the link columns two per row; desktop: one row */}
-      <div className="container relative grid grid-cols-2 gap-x-6 gap-y-10 pb-10 pt-14 lg:grid-cols-[1.35fr_1fr_1fr_1fr_1.45fr] lg:gap-8">
+      <div className="container relative grid grid-cols-2 gap-x-6 gap-y-10 pb-10 pt-14 lg:grid-cols-[1.4fr_1fr_1fr_1fr] lg:gap-8">
         <div className="col-span-2 lg:col-span-1">
           <Logo href={l('')} tone="gold" />
           <p className="mt-4 font-serif text-lg text-[#F3EAD3]">{t.footer.tagline}</p>
@@ -144,13 +143,6 @@ export async function Footer({ locale, t }: { locale: Locale; t: Dictionary }) {
             </ul>
           </nav>
         ))}
-
-        <div className="col-span-2 lg:col-span-1">
-          <h2 className="mb-4 font-sans text-base font-semibold text-white">
-            {t.newsletter.title}
-          </h2>
-          <NewsletterForm />
-        </div>
       </div>
 
       <div className="container relative pb-20 md:pb-6">
@@ -178,12 +170,6 @@ export async function Footer({ locale, t }: { locale: Locale; t: Dictionary }) {
               className="underline-offset-4 transition hover:text-nk-gold hover:underline"
             >
               {t.footer.terms}
-            </Link>
-            <Link
-              href={l('/order-terms')}
-              className="underline-offset-4 transition hover:text-nk-gold hover:underline"
-            >
-              {t.footer.orderTerms}
             </Link>
           </nav>
         </div>

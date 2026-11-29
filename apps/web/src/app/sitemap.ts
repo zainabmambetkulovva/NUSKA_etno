@@ -38,7 +38,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...products.data.map((p) => entry(`/product/${p.slug}`, 0.7)),
     entry('/about', 0.5),
     entry('/pickup', 0.5),
-    entry('/delivery', 0.5),
     entry('/recipes', 0.6),
     entry('/origin', 0.5),
     entry('/contacts', 0.5),
@@ -48,6 +47,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     entry('/gift-builder', 0.6),
     entry('/privacy', 0.2),
     entry('/terms', 0.2),
-    entry('/order-terms', 0.2),
   ];
 }

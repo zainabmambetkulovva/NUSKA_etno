@@ -56,7 +56,7 @@ function CartLink() {
       {count > 0 && (
         <span
           className={cn(
-            'absolute -right-0.5 -top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-nk-forest px-1 text-[10px] font-bold text-white ring-2 ring-nk-cream',
+            'absolute -right-0.5 -top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-nk-gold px-1 text-[10px] font-bold text-[#22392A] ring-2 ring-nk-night',
             bump && 'animate-bump'
           )}
         >
@@ -68,7 +68,11 @@ function CartLink() {
 }
 
 const iconButton =
-  'relative flex h-9 w-9 items-center justify-center rounded-full text-nk-ink transition hover:bg-white/80 hover:text-nk-forest sm:h-10 sm:w-10';
+  'relative flex h-9 w-9 items-center justify-center rounded-full text-[#EADFC2] transition hover:bg-white/10 hover:text-white sm:h-10 sm:w-10';
+
+/** The gold pill button on the right of the header (like «Личный кабинет ↗»). */
+const cabinetButton =
+  'inline-flex h-10 items-center gap-2 rounded-full bg-gradient-to-b from-[#F3D896] to-[#D6AD62] px-5 text-sm font-semibold text-[#27391F] shadow-[0_10px_24px_-12px_rgba(214,173,98,0.9)] transition hover:brightness-105';
 
 /** A menu that opens on click (and on hover with a mouse); closes on Escape and outside click. */
 function useDisclosure() {
@@ -113,7 +117,7 @@ function CatalogMenu({ categories }: { categories: HeaderCategory[] }) {
         onClick={() => setOpen(!open)}
         aria-expanded={open}
         aria-haspopup="true"
-        className={cn(navLink, 'inline-flex items-center gap-1', active && 'text-nk-forest')}
+        className={cn(navLink, 'inline-flex items-center gap-1', active && 'text-white')}
       >
         {t.nav.catalog}
         <ChevronDownIcon
@@ -163,9 +167,12 @@ function AccountMenu() {
   const { open, setOpen, ref } = useDisclosure();
   if (me.data)
     return (
-      <Link href={`/${locale}/account`} className={iconButton} aria-label={t.nav.cabinet}>
-        <UserIcon width={22} height={22} />
-        <span className="absolute bottom-1.5 right-1.5 h-2 w-2 rounded-full bg-nk-forest ring-2 ring-nk-cream" />
+      <Link href={`/${locale}/account`} className={cabinetButton} aria-label={t.nav.cabinet}>
+        <UserIcon width={18} height={18} />
+        <span className="hidden lg:inline">{t.nav.cabinet}</span>
+        <span aria-hidden className="hidden lg:inline">
+          ↗
+        </span>
       </Link>
     );
   return (
@@ -176,9 +183,15 @@ function AccountMenu() {
         aria-expanded={open}
         aria-haspopup="menu"
         aria-label={t.nav.account}
-        className={iconButton}
+        className={cabinetButton}
       >
-        <UserIcon width={22} height={22} />
+        <UserIcon width={18} height={18} />
+        <span className="hidden lg:inline">{t.nav.login}</span>
+        <ChevronDownIcon
+          width={14}
+          height={14}
+          className={cn('hidden transition lg:block', open && 'rotate-180')}
+        />
       </button>
       {open && (
         <div
@@ -206,28 +219,21 @@ function AccountMenu() {
 }
 
 const navLink =
-  'relative whitespace-nowrap px-1 py-2 text-[15px] font-medium text-nk-ink transition hover:text-nk-forest';
+  'relative whitespace-nowrap px-1 py-2 text-[15px] font-medium text-[#EADFC2]/90 transition hover:text-white';
 
 /**
  * Header of the NUSKA_etno mockup: logo; Catalog (dropdown with the real
- * categories) · About the brand · Delivery and payment · Recipes · Contacts;
- * KG/RU, search, favorites, cart and account. Transparent over the cream hero
- * of the home page, a light cream bar with a soft shadow once scrolled.
+ * categories) · About the brand · Recipes · Contacts;
+ * KG/RU, search, favorites, cart and the account button. A floating dark-green
+ * pill (rounded all round, with the page showing around it), as in the reference.
  */
 export function Header({ categories }: { categories: HeaderCategory[] }) {
   const { t, locale } = useI18n();
   const pathname = usePathname();
   const me = useMe();
   const [open, setOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => setOpen(false), [pathname]);
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
   useEffect(() => {
     document.body.style.overflow = open ? 'hidden' : '';
     return () => {
@@ -236,10 +242,8 @@ export function Header({ categories }: { categories: HeaderCategory[] }) {
   }, [open]);
 
   const home = `/${locale}`;
-  const overHero = pathname === home && !scrolled;
   const links = [
     { href: `/${locale}/about`, label: t.nav.brand },
-    { href: `/${locale}/delivery`, label: t.nav.delivery },
     { href: `/${locale}/recipes`, label: t.nav.recipes },
     { href: `/${locale}/contacts`, label: t.nav.contacts },
   ];
@@ -247,19 +251,13 @@ export function Header({ categories }: { categories: HeaderCategory[] }) {
 
   return (
     <>
-      <header
-        className={cn(
-          'sticky top-0 z-40 transition-[background-color,box-shadow,backdrop-filter] duration-500',
-          overHero
-            ? 'bg-transparent'
-            : 'bg-nk-cream/90 shadow-[0_6px_16px_-12px_rgba(43,42,34,0.22)] backdrop-blur-md'
-        )}
-      >
-        <div className="mx-auto flex h-[68px] max-w-[1320px] items-center gap-3 px-4 sm:px-6 lg:h-[80px] 2xl:px-10">
-          <Logo href={home} tone="dark" className="shrink-0" />
+      {/* a floating pill: the page shows around it and under it while scrolling */}
+      <header className="sticky top-0 z-40 px-3 pt-2.5 sm:px-5 lg:pt-3">
+        <div className="mx-auto flex h-[58px] max-w-[1280px] items-center gap-3 rounded-full border border-white/10 bg-nk-night/95 pl-3 pr-2 shadow-[0_18px_40px_-20px_rgba(10,20,12,0.75)] backdrop-blur-md lg:h-[68px] lg:pl-5 lg:pr-3">
+          <Logo href={home} tone="gold" className="shrink-0" />
 
           <nav
-            className="ml-5 hidden items-center gap-4 min-[1210px]:flex xl:ml-8 xl:gap-6 2xl:ml-14 2xl:gap-8"
+            className="ml-4 hidden items-center gap-4 min-[1210px]:flex xl:ml-8 xl:gap-7"
             aria-label={t.nav.menu}
           >
             <CatalogMenu categories={categories} />
@@ -272,7 +270,7 @@ export function Header({ categories }: { categories: HeaderCategory[] }) {
                   navLink,
                   'after:absolute after:inset-x-1 after:bottom-0 after:h-px after:origin-left after:bg-nk-gold after:transition-transform',
                   isActive(link.href)
-                    ? 'text-nk-forest after:scale-x-100'
+                    ? 'text-white after:scale-x-100'
                     : 'after:scale-x-0 hover:after:scale-x-100'
                 )}
               >
@@ -283,7 +281,7 @@ export function Header({ categories }: { categories: HeaderCategory[] }) {
 
           <div className="ml-auto flex items-center gap-1 sm:gap-1.5">
             <Suspense>
-              <LanguageMenu className="mr-1 hidden sm:block" />
+              <LanguageMenu dark className="mr-1 hidden sm:block" />
             </Suspense>
             <Link href={`/${locale}/search`} className={iconButton} aria-label={t.nav.search}>
               <SearchIcon width={22} height={22} />
@@ -296,12 +294,12 @@ export function Header({ categories }: { categories: HeaderCategory[] }) {
               <HeartIcon width={22} height={22} />
             </Link>
             <CartLink />
-            <div className="hidden sm:block">
+            <div className="ml-1 hidden sm:block">
               <AccountMenu />
             </div>
             <button
               type="button"
-              className={cn(iconButton, '-mr-1 min-[1210px]:hidden')}
+              className={cn(iconButton, 'min-[1210px]:hidden')}
               onClick={() => setOpen(true)}
               aria-label={t.nav.menu}
               aria-expanded={open}

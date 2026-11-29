@@ -1,4 +1,4 @@
-import type { CategoryNode, Page, ProductCard as ProductCardData } from '@nuska/types';
+import type { Page, ProductCard as ProductCardData } from '@nuska/types';
 
 import { Hero } from '@/components/home/hero';
 import {
@@ -11,6 +11,7 @@ import { ClosingCta, Promises, Story, WhyUs } from '@/components/home/sections';
 import { HoneyDivider } from '@/components/motion/honey-divider';
 import { getDictionary } from '@/i18n/get-dictionary';
 import { serverApiSafe } from '@/lib/api/server';
+import { getCategories } from '@/lib/categories';
 import { resolveLocale } from '@/lib/locale-params';
 
 /**
@@ -26,7 +27,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const empty: Page<ProductCardData> = { data: [], meta: { total: 0, limit: 0, offset: 0 } };
   const [products, categories] = await Promise.all([
     serverApiSafe<Page<ProductCardData>>('/products?limit=100', locale, empty),
-    serverApiSafe<CategoryNode[]>('/categories', locale, []),
+    getCategories(locale),
   ]);
   // «Our products»: every product, kymyz, sary mai, honey and beshbarmak first
   const FIRST = ['kymyz', 'sary-mai', 'bal', 'besh-barmak'];

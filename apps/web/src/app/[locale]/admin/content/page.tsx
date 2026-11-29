@@ -27,7 +27,6 @@ const BLOCKS = [
   { key: 'page.traditions', kind: 'text' },
   { key: 'page.privacy', kind: 'text' },
   { key: 'page.terms', kind: 'text' },
-  { key: 'page.order-terms', kind: 'text' },
   { key: 'page.returns', kind: 'text' },
 ] as const;
 type BlockKey = (typeof BLOCKS)[number]['key'];

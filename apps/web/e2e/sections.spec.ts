@@ -10,7 +10,6 @@ test('header follows the mockup: catalog menu, pages, language, search, favorite
   await expect(header.getByRole('link', { name: 'NUSKA_etno' })).toBeVisible();
   for (const [name, href] of [
     [ru.nav.brand, '/ru/about'],
-    [ru.nav.delivery, '/ru/delivery'],
     [ru.nav.recipes, '/ru/recipes'],
     [ru.nav.contacts, '/ru/contacts'],
   ])
@@ -49,11 +48,12 @@ test('header follows the mockup: catalog menu, pages, language, search, favorite
   await expect(header.getByRole('menuitem', { name: /Кыргызча/ })).toHaveAttribute('href', '/ky');
 });
 
-test('new pages of the header open: delivery and payment, recipes, origin map', async ({
+test('new pages of the header open: recipes, origin map; the old delivery page leads home', async ({
   page,
 }) => {
   await page.goto('/ru/delivery');
-  await expect(page.getByRole('heading', { level: 1, name: ru.deliveryPage.title })).toBeVisible();
+  await expect(page).toHaveURL(/\/ru$/);
+  await expect(page.getByText(ru.home.payInfo.payment.text)).toBeVisible();
   await page.goto('/ru/recipes');
   await expect(page.getByRole('heading', { level: 1, name: ru.recipesPage.title })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Бешбармак' })).toBeVisible();
@@ -112,14 +112,17 @@ test('home follows the mockup and keeps the earlier blocks: categories, origin, 
       .getByRole('link', { name: 'Кымыз' })
   ).toHaveAttribute('href', '/ky/product/kymyz');
 
-  // Footer: catalog, company, help, newsletter, socials and the back to top button.
+  // Footer: catalog (with the real sections), company, help, socials and the back to top button.
   const footer = page.locator('footer');
-  for (const name of [ky.footer.catalog, ky.footer.company, ky.footer.help, ky.newsletter.title])
+  for (const name of [ky.footer.catalog, ky.footer.company, ky.footer.help])
     await expect(footer.getByRole('heading', { name, exact: true })).toBeVisible();
-  await expect(footer.getByRole('link', { name: ky.nav.delivery })).toHaveAttribute(
+  await expect(footer.getByRole('link', { name: 'Сүт азыктары' })).toHaveAttribute(
     'href',
-    '/ky/delivery'
+    '/ky/catalog/dairy-products'
   );
+  // no newsletter form and no delivery page link any more
+  await expect(footer.getByRole('textbox')).toHaveCount(0);
+  await expect(footer.locator('a[href$="/delivery"]')).toHaveCount(0);
   await expect(footer.getByRole('link', { name: 'WhatsApp' })).toHaveAttribute(
     'href',
     /wa\.me\/996701111024$/

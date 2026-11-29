@@ -15,7 +15,7 @@ import { api } from '@/lib/api/client';
 import { cn } from '@/lib/cn';
 
 /** "KG ⌄" pill of the mockup header: opens a small menu with both languages. */
-export function LanguageMenu({ className }: { className?: string }) {
+export function LanguageMenu({ className, dark = false }: { className?: string; dark?: boolean }) {
   const { locale, t } = useI18n();
   const pathname = usePathname();
   const search = useSearchParams().toString();
@@ -50,7 +50,12 @@ export function LanguageMenu({ className }: { className?: string }) {
         aria-expanded={open}
         aria-haspopup="menu"
         aria-label={t.nav.language}
-        className="inline-flex h-10 items-center gap-1.5 rounded-full border border-nk-ink/10 bg-white/70 px-4 text-sm font-semibold text-nk-ink shadow-sm backdrop-blur transition hover:border-nk-gold"
+        className={cn(
+          'inline-flex h-10 items-center gap-1.5 rounded-full border px-4 text-sm font-semibold transition hover:border-nk-gold',
+          dark
+            ? 'border-white/15 bg-white/5 text-[#EADFC2]'
+            : 'border-nk-ink/10 bg-white/70 text-nk-ink shadow-sm backdrop-blur'
+        )}
       >
         {localeShort[locale]}
         <ChevronDownIcon
