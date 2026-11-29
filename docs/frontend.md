@@ -288,7 +288,7 @@ never overwritten.
 - Account → Settings → **Security**: e-mail status, the devices signed in (browser and system
   only, no IP addresses; `GET /auth/sessions`) and **«Sign out on all devices»**
   (`POST /auth/logout-all` deletes every session, this one included).
-- E-mails go through Resend when `RESEND_API_KEY` is set (see environment-variables.md).
+- E-mails go through Brevo when `BREVO_API_KEY` is set (else Resend when `RESEND_API_KEY` is set) (see environment-variables.md).
 
 ## Fonts
 

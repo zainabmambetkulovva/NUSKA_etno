@@ -38,12 +38,26 @@ Template: `apps/api/.env.example`.
 | `COOKIE_SAMESITE`        | `lax`                | `lax`, `strict` or `none`. Keep `lax` when the site and API share a domain (e.g. `nuska.kg` and `api.nuska.kg`). `none` requires `COOKIE_SECURE=true` and weakens CSRF protection |
 | `COOKIE_DOMAIN`          | –                    | Set to the parent domain (e.g. `.nuska.kg`) if the site and API are on different sub-domains                                                                                      |
 
-### E-mail (Resend or SMTP)
+### E-mail (Brevo, Resend or SMTP)
 
 Used for e-mail verification, password reset and the newsletter confirmation. The API uses
-**Resend** (HTTPS) when `RESEND_API_KEY` is set — recommended on Render, whose free plan
-blocks outgoing SMTP ports; otherwise SMTP when `SMTP_HOST` is set. Without either, outside
-production, messages (with links) are printed to the API log.
+**Brevo** (HTTPS) when `BREVO_API_KEY` is set, otherwise **Resend** (HTTPS) when
+`RESEND_API_KEY` is set — both are recommended on Render, whose free plan blocks outgoing SMTP
+ports; otherwise SMTP when `SMTP_HOST` is set. Without any, outside production, messages (with
+links) are printed to the API log.
+
+| Variable        | Default                           | Description                                                                              |
+| --------------- | --------------------------------- | ---------------------------------------------------------------------------------------- |
+| `BREVO_API_KEY` | –                                 | Brevo API key (app.brevo.com → SMTP & API → API Keys) — **secret**, only in Render       |
+| `MAIL_FROM`     | `NUSKA_etno <no-reply@localhost>` | Sender, e.g. `NUSKA_etno <your-address>`; the address must be a verified sender in Brevo |
+
+Brevo setup: create an account → **Senders, Domains & Dedicated IPs → Senders → Add a sender**
+(your own e-mail; Brevo sends a confirmation code to it) → **SMTP & API → API Keys → Generate a
+new API key** → put the key in Render as `BREVO_API_KEY` and set `MAIL_FROM` to
+`NUSKA_etno <the verified address>` → redeploy the API. With a verified sender address no domain
+is needed to start (a domain with SPF/DKIM improves delivery to spam folders).
+
+Resend (alternative):
 
 | Variable         | Default                           | Description                                                                                                |
 | ---------------- | --------------------------------- | ---------------------------------------------------------------------------------------------------------- |
@@ -194,11 +208,11 @@ The shop gets a Telegram message about every new order (customer, phone with a
 WhatsApp link, address, items, total, payment), every online payment and every
 cancellation by the customer. Without a token nothing is sent and orders work as usual.
 
-| Variable             | Default                    | Description                                                                 |
-| -------------------- | -------------------------- | --------------------------------------------------------------------------- |
-| `TELEGRAM_BOT_TOKEN` | –                          | Bot token from @BotFather (secret; set only on the server, e.g. Render)     |
+| Variable             | Default                    | Description                                                                         |
+| -------------------- | -------------------------- | ----------------------------------------------------------------------------------- |
+| `TELEGRAM_BOT_TOKEN` | –                          | Bot token from @BotFather (secret; set only on the server, e.g. Render)             |
 | `TELEGRAM_CHAT_ID`   | –                          | Optional chat ids (comma separated); usually chats are connected in the admin panel |
-| `TELEGRAM_API_URL`   | `https://api.telegram.org` | Only for tests                                                              |
+| `TELEGRAM_API_URL`   | `https://api.telegram.org` | Only for tests                                                                      |
 
 Setup: @BotFather → `/newbot` → copy the token to Render (`TELEGRAM_BOT_TOKEN`) →
 open the bot and press Start (or add it to a group) → Admin → Telegram →
@@ -206,6 +220,6 @@ open the bot and press Start (or add it to a group) → Admin → Telegram →
 
 ## Website: WebGL clouds on the home picture (optional)
 
-| Variable                 | Default | Description                                                                                         |
-| ------------------------ | ------- | --------------------------------------------------------------------------------------------------- |
+| Variable                 | Default | Description                                                                                                                                                                          |
+| ------------------------ | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `NEXT_PUBLIC_HERO_WEBGL` | –       | `on` brings back the WebGL clouds and pollen over the home picture on capable desktops. Off by default: they made pages stutter while scrolling; light CSS clouds are shown instead. |
