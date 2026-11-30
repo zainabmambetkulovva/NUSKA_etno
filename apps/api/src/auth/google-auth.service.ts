@@ -109,7 +109,10 @@ export class GoogleAuthService {
       }),
     });
     if (!tokenResponse.ok) {
-      this.logger.warn(`Google token exchange failed: ${tokenResponse.status}`);
+      // Google's answer names the problem ("invalid_client" = wrong client secret,
+      // "invalid_grant" = the redirect address differs); it never contains our secret
+      const detail = (await tokenResponse.text().catch(() => '')).slice(0, 200);
+      this.logger.warn(`Google token exchange failed (${tokenResponse.status}): ${detail}`);
       throw AppError.unauthorized('GOOGLE_FAILED', 'Google sign-in failed');
     }
     const { id_token: idToken } = (await tokenResponse.json()) as { id_token?: string };
@@ -126,7 +129,12 @@ export class GoogleAuthService {
       info.email_verified === 'true' &&
       Boolean(info.sub) &&
       Boolean(info.email);
-    if (!valid) throw AppError.unauthorized('GOOGLE_FAILED', 'Google sign-in failed');
+    if (!valid) {
+      this.logger.warn(
+        `Google token refused: audience ${info.aud === this.clientId ? 'ok' : 'DIFFERENT from GOOGLE_CLIENT_ID'}, e-mail verified: ${info.email_verified}`
+      );
+      throw AppError.unauthorized('GOOGLE_FAILED', 'Google sign-in failed');
+    }
     return {
       sub: info.sub!,
       email: info.email!.toLowerCase(),

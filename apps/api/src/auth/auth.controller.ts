@@ -1,4 +1,15 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Post, Query, Req, Res } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Logger,
+  Post,
+  Query,
+  Req,
+  Res,
+} from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { SkipThrottle, Throttle } from '@nestjs/throttler';
 import type { Request, Response } from 'express';
@@ -33,6 +44,8 @@ function refreshCookie(request: Request): string | undefined {
 @ApiTags('auth')
 @Controller('auth')
 export class AuthController {
+  private readonly logger = new Logger(AuthController.name);
+
   constructor(
     private readonly auth: AuthService,
     private readonly cookies: AuthCookies,
@@ -71,6 +84,7 @@ export class AuthController {
   async googleCallback(
     @Query('code') code: string | undefined,
     @Query('state') stateParam: string | undefined,
+    @Query('error') googleError: string | undefined,
     @Req() req: Request,
     @Res() res: Response
   ) {
@@ -87,16 +101,28 @@ export class AuthController {
     // (production or a preview), where the session cookies were just set.
     const fail = (reason: string) => res.redirect(302, `/${locale}/login?error=${reason}`);
 
-    if (!saved || !stateParam || saved.state !== stateParam || typeof code !== 'string')
+    // the reason goes to the log only (never to the visitor): it says what to fix
+    const refuse = (why: string) => {
+      this.logger.warn(`Google sign-in refused: ${why}`);
       return fail('google');
+    };
+    if (googleError) return refuse(`Google returned the error "${googleError.slice(0, 60)}"`);
+    if (!saved)
+      return refuse(
+        'the sign-in cookie did not come back (the visitor started on another site address than WEB_URL, or cookies are blocked)'
+      );
+    if (!stateParam || saved.state !== stateParam) return refuse('the state does not match');
+    if (typeof code !== 'string') return refuse('Google sent no code');
     try {
       const profile = await this.google.profile(code, saved.verifier);
       const { tokens } = await this.auth.loginWithGoogle(profile, locale, clientMeta(req));
       this.cookies.set(res, tokens);
       return res.redirect(302, this.google.safeNext(locale, saved.next));
     } catch (error) {
-      const code = (error as { response?: { code?: string } }).response?.code;
-      return fail(code === 'ACCOUNT_DISABLED' ? 'disabled' : 'google');
+      const errorCode = (error as { response?: { code?: string } }).response?.code;
+      if (errorCode !== 'GOOGLE_FAILED' && errorCode !== 'ACCOUNT_DISABLED')
+        this.logger.error(`Google sign-in failed: ${(error as Error).message}`);
+      return errorCode === 'ACCOUNT_DISABLED' ? fail('disabled') : fail('google');
     }
   }
 
