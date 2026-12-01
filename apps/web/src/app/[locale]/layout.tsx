@@ -3,9 +3,11 @@ import type { ReactNode } from 'react';
 import type { Metadata, Viewport } from 'next';
 
 import { AiWidget } from '@/components/ai/ai-widget';
+import { BackButton } from '@/components/layout/back-button';
 import { BackToTop } from '@/components/layout/back-to-top';
 import { Footer } from '@/components/layout/footer';
 import { Header } from '@/components/layout/header';
+import { InstallCard } from '@/components/layout/install-card';
 import { SiteChrome } from '@/components/layout/site-chrome';
 import { getDictionary } from '@/i18n/get-dictionary';
 import { getCategories } from '@/lib/categories';
@@ -78,6 +80,7 @@ export default async function LocaleLayout({
           <SiteChrome>
             <Header categories={categories.map(({ slug, name }) => ({ slug, name }))} />
           </SiteChrome>
+          <BackButton />
           <main id="main" className="flex-1">
             {children}
           </main>
@@ -87,6 +90,7 @@ export default async function LocaleLayout({
           <SiteChrome>
             <AiWidget />
             <BackToTop />
+            <InstallCard />
           </SiteChrome>
         </AppProviders>
       </body>

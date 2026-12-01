@@ -36,7 +36,7 @@ export default function OrdersPage() {
         <li key={order.id}>
           <Link
             href={`/${locale}/account/orders/${order.id}`}
-            className="card flex flex-wrap items-center gap-4 p-5 transition hover:shadow-card"
+            className="card flex flex-wrap items-center gap-x-4 gap-y-3 overflow-hidden p-5 transition hover:shadow-card"
           >
             <div className="min-w-[140px]">
               <div className="font-semibold">
@@ -45,7 +45,7 @@ export default function OrdersPage() {
               <div className="text-sm text-ink-soft">{formatDate(order.createdAt, locale)}</div>
             </div>
             <OrderStatusBadge status={order.status} method={order.deliveryMethod} />
-            <div className="flex min-w-0 flex-1 items-center gap-3">
+            <div className="flex w-full min-w-0 items-center gap-3 sm:w-auto sm:flex-1">
               <div className="flex shrink-0 -space-x-3">
                 {order.items.slice(0, 3).map((i) => (
                   <ProductImage

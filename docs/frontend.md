@@ -235,6 +235,15 @@ never overwritten.
   values (`lib/contacts.ts`) are used when it is empty or the API is down.
 - **Back to top** (`components/layout/back-to-top.tsx`): a fixed gold button right above the
   NUSKA AI button, shown after scrolling, hidden while the AI chat is open and in the admin panel.
+- **Back button** (`components/layout/back-button.tsx`): under the header on every page except
+  the home page and the admin panel. It goes to the previous page of the site; when the page was
+  opened directly (a link, a search) it goes to the home page instead of leaving the site.
+- **Install card** (`components/layout/install-card.tsx`): a short card about the shop with an
+  «Install» button. It shows only where the browser offers to install the site
+  (`beforeinstallprompt`; on iPhone it explains «Share → Add to Home Screen»), is closed with a
+  cross for a week, and is gone for good after the installation (`appinstalled`, or when the site
+  runs as the installed app). The site is installable through `app/manifest.ts`, the icons in
+  `public/icons` and a minimal service worker `public/sw.js` that caches nothing.
 
 ## 3D and animation system (master brief, stage 3)
 
