@@ -57,7 +57,7 @@ export default function AccountLayout({ children }: { children: ReactNode }) {
         </div>
       )}
       <div className="grid gap-8 lg:grid-cols-[220px_1fr]">
-        <nav className="flex gap-1 overflow-x-auto lg:flex-col" aria-label={t.account.title}>
+        <nav className="flex flex-wrap gap-2 lg:flex-col lg:gap-1" aria-label={t.account.title}>
           {tabs.map((tab) => {
             const active = tab.exact ? pathname === tab.href : pathname.startsWith(tab.href);
             return (
@@ -66,8 +66,10 @@ export default function AccountLayout({ children }: { children: ReactNode }) {
                 href={tab.href}
                 aria-current={active ? 'page' : undefined}
                 className={cn(
-                  'whitespace-nowrap rounded-lg px-4 py-2.5 text-sm transition',
-                  active ? 'bg-brand text-cream-light' : 'hover:bg-cream-50'
+                  'whitespace-nowrap rounded-full border px-4 py-2.5 text-sm transition lg:rounded-lg lg:border-transparent',
+                  active
+                    ? 'border-brand bg-brand text-cream-light'
+                    : 'border-nk-beige bg-white/70 hover:bg-cream-50 lg:bg-transparent'
                 )}
               >
                 {tab.label}
