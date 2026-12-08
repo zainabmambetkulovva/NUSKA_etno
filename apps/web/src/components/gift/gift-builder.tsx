@@ -135,12 +135,13 @@ export function GiftBuilder() {
                   key={p.id}
                   className={`card flex flex-col overflow-hidden transition ${q > 0 ? 'ring-2 ring-brand' : ''}`}
                 >
-                  <div className="relative aspect-[4/3] bg-cream-light">
+                  <div className="bg-cream-light">
                     <ProductImage
                       url={p.image?.url}
                       slug={p.slug}
                       alt={p.image?.alt}
                       name={p.name}
+                      className="aspect-[4/3]"
                       sizes="300px"
                     />
                   </div>
