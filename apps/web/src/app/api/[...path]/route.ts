@@ -106,13 +106,16 @@ async function proxy(request: NextRequest, { params }: { params: Promise<{ path:
   //   the work, so only read requests (which change nothing) repeat on it.
   const delays = [...RETRY_DELAYS, ...WAKE_DELAYS];
   const where = `[api proxy] ${request.method} /${path.join('/')}`;
-  const starting = (status: number) =>
-    status === 502 || status === 503 || (!hasBody && status === 504);
+  // A JSON body means the answer came from the API itself (e.g. 503 STORAGE_NOT_CONFIGURED),
+  // not from the host's router: pass it on instead of hiding it behind "API is unavailable".
+  const starting = (res: { status: number; headers: Headers }) =>
+    !(res.headers.get('content-type') ?? '').includes('application/json') &&
+    (res.status === 502 || res.status === 503 || (!hasBody && res.status === 504));
   let upstream: Awaited<ReturnType<typeof send>> | undefined;
   for (let attempt = 0; ; attempt++) {
     try {
       upstream = await send();
-      if (!starting(upstream.status) || streamed || attempt >= delays.length) break;
+      if (!starting(upstream) || streamed || attempt >= delays.length) break;
       await upstream.body?.cancel();
     } catch (error) {
       if (streamed || attempt >= delays.length) {
@@ -123,7 +126,7 @@ async function proxy(request: NextRequest, { params }: { params: Promise<{ path:
     }
     await new Promise((resolve) => setTimeout(resolve, delays[attempt]));
   }
-  if (starting(upstream.status)) return unavailable();
+  if (starting(upstream)) return unavailable();
 
   const responseHeaders = new Headers();
   upstream.headers.forEach((value, key) => {
