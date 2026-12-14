@@ -284,7 +284,7 @@ export function Hero({
             >
               <Link
                 href={`/${locale}/catalog/${category.slug}`}
-                className="group flex items-center gap-2.5 rounded-2xl px-2 py-2.5 font-serif text-[1rem] leading-tight text-nk-ink transition hover:bg-white/60 hover:text-nk-forest sm:text-[1.05rem] lg:justify-center lg:gap-2 lg:whitespace-nowrap lg:text-[0.98rem] xl:text-[1.08rem]"
+                className="group flex items-center gap-2.5 rounded-2xl px-2 py-2.5 font-serif text-[1rem] leading-tight text-nk-ink transition hover:bg-white/60 hover:text-nk-forest sm:text-[1.05rem] lg:justify-center lg:gap-2 lg:text-[0.98rem] xl:text-[1.08rem]"
               >
                 <Icon
                   name={CATEGORY_ICONS[category.slug] ?? 'leaf'}
