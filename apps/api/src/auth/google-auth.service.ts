@@ -34,6 +34,15 @@ const ISSUERS = new Set(['accounts.google.com', 'https://accounts.google.com']);
  * (server environment only). The redirect URI goes through the website:
  * `${WEB_URL}/api/auth/google/callback`.
  */
+/** Trims spaces/line breaks and one pair of surrounding quotes; empty becomes undefined. */
+export function cleanEnvValue(value: string | undefined): string | undefined {
+  const trimmed = value
+    ?.trim()
+    .replace(/^(["'])(.*)\1$/, '$2')
+    .trim();
+  return trimmed || undefined;
+}
+
 @Injectable()
 export class GoogleAuthService {
   private readonly logger = new Logger(GoogleAuthService.name);
@@ -43,11 +52,21 @@ export class GoogleAuthService {
   private readonly redirectUri: string;
 
   constructor(config: ConfigService) {
-    this.clientId = config.get<string>('GOOGLE_CLIENT_ID') || undefined;
-    this.clientSecret = config.get<string>('GOOGLE_CLIENT_SECRET') || undefined;
+    // Values pasted into a hosting dashboard often carry a space, a line break or quotes
+    this.clientId = cleanEnvValue(config.get<string>('GOOGLE_CLIENT_ID'));
+    this.clientSecret = cleanEnvValue(config.get<string>('GOOGLE_CLIENT_SECRET'));
     this.webUrl = webOrigin(config);
     this.redirectUri =
-      config.get<string>('GOOGLE_REDIRECT_URI') || `${this.webUrl}/api/auth/google/callback`;
+      cleanEnvValue(config.get<string>('GOOGLE_REDIRECT_URI')) ||
+      `${this.webUrl}/api/auth/google/callback`;
+    if (this.clientId && this.clientSecret) {
+      // Lets the owner compare with Google Cloud Console, which shows the same last 4 characters
+      this.logger.log(
+        `Google sign-in: client ${this.clientId}, ` +
+          `secret ${this.clientSecret.length} chars ending ${this.clientSecret.slice(-4)}, ` +
+          `redirect ${this.redirectUri}`
+      );
+    }
   }
 
   /**
