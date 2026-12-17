@@ -82,16 +82,17 @@ function PinPopup({
   const below = top < 75;
   return (
     <div
-      className="pointer-events-auto absolute z-20 w-[min(17rem,80vw)]"
+      className="pointer-events-auto absolute z-30 w-[min(17rem,100%)]"
       style={{
-        left: `${left}%`,
+        // centred over the pin, but never outside the map: on a phone the pin of a western
+        // oblast sits near the left edge and a plain -50% pushed the window off the screen
+        left: `clamp(min(17rem, 100%) / 2, ${left}%, 100% - min(17rem, 100%) / 2)`,
         top: `${top}%`,
-        // above or below the pin; kept inside the map near its edges
-        transform: `translate(${left < 25 ? '-12%' : left > 75 ? '-88%' : '-50%'}, ${below ? '0.9rem' : 'calc(-100% - 2.4rem)'})`,
+        transform: `translate(-50%, ${below ? '0.9rem' : 'calc(-100% - 2.4rem)'})`,
       }}
       role="tooltip"
     >
-      <div className="rounded-2xl border border-nk-beige bg-white/95 p-3 text-left shadow-[0_24px_48px_-20px_rgba(60,40,15,0.55)] backdrop-blur motion-safe:animate-fade-up">
+      <div className="rounded-2xl border border-nk-beige bg-white p-3 text-left shadow-[0_24px_48px_-20px_rgba(60,40,15,0.55)] motion-safe:animate-fade-up">
         <p className="px-1 text-xs font-semibold uppercase tracking-wider text-nk-brown">
           {region}
         </p>
@@ -254,9 +255,11 @@ export function OriginMap({
 
   if (compact)
     return (
-      <div className={className}>
+      // z-30: the reveal animation gives this block and the heading next to it their own layers;
+      // without a z-index the heading, which comes later, was painted over the pin window
+      <div className={cn('relative z-30', className)}>
         {/* the region stays chosen while the pointer moves from it onto the popup */}
-        <div className="relative" onMouseLeave={() => (setHovered(null), setTouched(false))}>
+        <div className="relative z-30" onMouseLeave={() => (setHovered(null), setTouched(false))}>
           {map}
           {popup}
         </div>
@@ -275,7 +278,7 @@ export function OriginMap({
       )}
     >
       <div>
-        <div className="relative" onMouseLeave={() => (setHovered(null), setTouched(false))}>
+        <div className="relative z-30" onMouseLeave={() => (setHovered(null), setTouched(false))}>
           {map}
           {popup}
         </div>
